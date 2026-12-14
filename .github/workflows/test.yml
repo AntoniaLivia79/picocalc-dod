@@ -1,0 +1,59 @@
+name: Tests
+
+# Runs the three programs under MMB4L (MMBasic for Linux) with
+# scripts/test.sh, then builds the release zip and the reference page.
+on:
+  push:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      soak_seconds:
+        description: Seconds of random play per soak run
+        default: "20"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # a pull request from a branch of this repository is already tested by
+    # its push; run pull_request only for branches from forks
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq cmake gcc g++ git libsdl2-dev
+
+      - name: Cache the interpreter
+        uses: actions/cache@v4
+        with:
+          path: .cache/mmb4l
+          key: mmb4l-${{ runner.os }}-${{ hashFiles('scripts/build-interpreter.sh') }}
+
+      - name: Build the interpreter
+        run: scripts/build-interpreter.sh
+
+      - name: Run the tests
+        env:
+          SOAK_SECONDS: ${{ inputs.soak_seconds || '20' }}
+        run: scripts/test.sh
+
+      - name: Build the zip and the reference page
+        run: python3 scripts/build.py
+
+      - name: Keep the build
+        uses: actions/upload-artifact@v4
+        with:
+          name: picocalc-dod
+          path: dist/
+          retention-days: 14
