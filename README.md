@@ -214,7 +214,7 @@ When starting a **new** game (not resuming), an options screen appears before pl
 | Key | Option | Values |
 |-----|--------|--------|
 | `E` | **Experience gate** | OFF (default) / ON — when ON, you must earn enough experience (one point per level) before the stairs will let you descend. |
-| `S` | **Monster speed** | 1 (slow) / 2 (normal, default) / 3 (fast) — scales how quickly monsters close in on you. |
+| `D` | **Difficulty** | EASY / MEDIUM (default) / HIGH — MEDIUM is the book's game. EASY halves how fast monsters close in and makes them a quarter weaker and their hits a quarter softer; HIGH makes them half as fast again, a quarter stronger and their hits a quarter harder. |
 
 Chosen options are saved with your hero, so they persist across save/resume cycles.
 
@@ -304,11 +304,13 @@ Walking onto the stair tile (`>`) descends automatically (only triggers the firs
 
 There are three monster tiers. Only **one monster can be active** at a time — the game tracks a single pursuer. If a second monster is lit while the first is still alive, it sits dormant until the active one is slain.
 
-| Tile | Tier | Hit Points | Speed | Strength |
-|------|------|-----------|-------|----------|
-| `a` | Weakest | 54 | Slow | 9 |
-| `b` | Medium | 72 | Medium | 10 |
-| `c` | Worst | 90 | Fast | 11 |
+| Tile | Tier | Strength | Hit points (easy / medium / high) | Speed |
+|------|------|----------|-----------------------------------|-------|
+| `a` | Weakest | 7 | 31 / 42 / 52 | Slow |
+| `b` | Medium | 8 | 36 / 48 / 60 | Medium |
+| `c` | Worst | 9 | 40 / 54 / 67 | Fast |
+
+Strength is the monster's tile code less 232. Hit points are six times strength, scaled by the difficulty. Speed is strength / 16 squares a tick at MEDIUM, halved at EASY and half as much again at HIGH.
 
 - **Aggro:** A monster activates the moment you light the square it occupies (by walking adjacent or using Reveal). Once active it moves toward you every tick at its speed rate.
 - **Movement:** Monsters close one full square per accumulated fractional steps. They path directly toward you, blocked only by walls and other non-floor tiles.

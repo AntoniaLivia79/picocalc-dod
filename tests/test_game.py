@@ -239,5 +239,82 @@ class TestSoak(unittest.TestCase):
             card.close()
 
 
+class TestDifficulty(unittest.TestCase):
+    """The options screen's D key: Easy, Medium and High.
+
+    Medium is the book's game.  Easy and High scale monster speed by
+    0.5 / 1.5, and monster strength and the damage of each hit by
+    0.75 / 1.25.  The setting is saved with the hero.
+    """
+
+    MUL = {1: 0.75, 2: 1.0, 3: 1.25}
+    KEYS = {1: ["D", "D"], 2: [], 3: ["D"]}     # D cycles medium -> high -> easy
+
+    DIFF_TRACE = TRACE + [
+        ("MS = Int(MSTR * 6 * DiffMul())\n", '  Print "T:MON";DIFF;MSTR;MS;MV\n'),
+        ("\nLoadGame\n", 'Print "T:DIFF";DIFF\n'),
+    ]
+    HIT_TRACE = ("  H = H * DiffMul()                     ' easy hits softer, high harder\n",
+                 '  Print "T:HIT";DIFF;H;\n'
+                 "  H = H * DiffMul()\n"
+                 '  Print H\n')
+
+    @classmethod
+    def setUpClass(cls):
+        cls.card = Card()
+        cls.card.run(cls.card.program("DUNGEN.BAS"), dungen_keys(), linger=2)
+        cls.card.run(cls.card.program("CHARGEN.BAS"), chargen_keys(), linger=2)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.card.close()
+
+    def program(self, fast=False):
+        reps = [self.HIT_TRACE] + ([FAST_TICKS] if fast else [])
+        return self.card.program("DOOM.BAS", inserts=self.DIFF_TRACE + [GOD], replaces=reps)
+
+    @staticmethod
+    def numbers(line):
+        return [float(x) for x in line.split()[1:]]
+
+    def test_1_high_is_saved_and_resumed(self):
+        save = self.card.game / "SAVE"
+        prog = self.program()
+        r = self.card.run(prog, [" "] + self.KEYS[3] + ["\r", "S", " "], gap=0.8, linger=2)
+        self.assertEqual(r.errors, [], r.output)
+        self.assertIn("T:DIFF 3", r.output)
+        lines = [l.strip() for l in (save / "HERO.DAT").read_text().split("\n") if l.strip()]
+        self.assertEqual(lines[-1], "3", "difficulty is not the last line of the saved hero")
+        r = self.card.run(prog, DOOM_RESUME, linger=2)
+        self.assertEqual(r.errors, [], r.output)
+        self.assertIn("T:DIFF 3", r.output)
+
+    def test_2_each_level_scales_monsters(self):
+        seconds = float(os.environ.get("SOAK_SECONDS", "20"))
+        prog = self.program(fast=True)
+        keys = "MMMMMMMMNNBBGGAAAAAR" + chr(128) + chr(130)
+        hits = 0
+        for diff in (1, 2, 3):
+            with self.subTest(difficulty=diff):
+                start = DOOM_NEW_OVER_SAVE if (self.card.game / "SAVE" / "HERO.DAT").exists() \
+                    else DOOM_START
+                start = start[:-1] + self.KEYS[diff] + ["\r"]
+                r = self.card.run(prog, start, timeout=seconds, random_keys=keys, seed=diff)
+                self.assertEqual(r.errors, [], r.output[-2000:])
+                self.assertIn(f"T:DIFF {diff}", r.output)
+                mons = [self.numbers(l) for l in r.lines("T:MON")]
+                self.assertTrue(mons, "no monster woke during the run")
+                for d, mstr, ms, mv in mons:
+                    self.assertEqual(d, diff)
+                    self.assertEqual(ms, int(mstr * 6 * self.MUL[diff]))
+                    self.assertAlmostEqual(mv, mstr / 16 * diff / 2, places=5)
+                for line in r.lines("T:HIT"):
+                    d, before, after = self.numbers(line)
+                    self.assertEqual(d, diff)
+                    self.assertAlmostEqual(after, before * self.MUL[diff], places=4)
+                    hits += 1
+        self.assertGreater(hits, 0, "no monster landed a hit in any run")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

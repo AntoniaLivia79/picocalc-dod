@@ -23,7 +23,7 @@ Dim Integer FIXMISS  = 1     ' 1 = "MISSED!" really does no damage
 Dim Integer FIXFLAIL = 1     ' 1 = the flail adds to your attack
 Dim Integer FIXMOVE  = 1     ' 1 = monsters can close in from any side
 Dim Integer NEEDEXP  = 0     ' 1 = restore the book's experience gate
-Dim Integer MSPEED   = 2     ' monster speed 1=slow 2=normal 3=fast
+Dim Integer DIFF     = 2     ' difficulty 1=easy 2=medium 3=high
 Dim Integer TONEMS   = 40
 Dim Integer NOISEMS  = 30
 
@@ -396,7 +396,10 @@ Sub Look(x As Integer, y As Integer)
   rm = R(x,y)
   If Abs(DX) < 4 Then Exit Sub
   If rm <= C7 Then Exit Sub
-  MT = rm : MSTR = MT - C2 : MV = (MSTR / 16) * (MSPEED / 2.0) : MS = MSTR * 6
+  MT = rm : MSTR = MT - C2
+  ' difficulty scales how fast a monster closes in (x0.5, x1, x1.5) and
+  ' how much it takes to kill (x0.75, x1, x1.25); medium is the book's
+  MV = (MSTR / 16) * (DIFF / 2.0) : MS = Int(MSTR * 6 * DiffMul())
   DX = 3 : LX = x : LY = y : MSTEP = 0
 End Sub
 
@@ -542,6 +545,7 @@ Sub MonMove
   SayFor T$(5)
   Nse
   H = H / (3 + OBJ(9)+OBJ(10)+OBJ(11)+OBJ(12)+OBJ(13)+OBJ(14))
+  H = H * DiffMul()                     ' easy hits softer, high harder
   F(1) = F(1) - H
   F(2) = F(2) - (H / 101)
 
@@ -1025,13 +1029,13 @@ Sub LoadHero(fn$)
   ' first, then overwrite only what the file actually carries.
   ' These must be multi-line If blocks: in a one line If ... Then ... Else
   ' the statement after a colon runs whichever way the test fell, which
-  ' left MSPEED holding Val$ of the previous line -- a speed of 0.
+  ' left the setting holding Val$ of the previous line -- a speed of 0.
   For i = 1 To 3
     PRY(i) = 0                          ' prayer charges, cleric mechanic
   Next i
   LCKBOOST = 0 : LCKTTL = 0             ' Fortune prayer, not yet cast
   NEEDEXP  = 0                          ' experience gate off
-  MSPEED   = 2                          ' normal monster speed
+  DIFF     = 2                          ' medium difficulty
 
 
   For i = 1 To 3
@@ -1054,9 +1058,9 @@ Sub LoadHero(fn$)
   EndIf
   If Not Eof(#1) Then
     Line Input #1, ln$
-    MSPEED = Val(ln$)
+    DIFF = Val(ln$)                     ' was monster speed: same 1 to 3
   EndIf
-  If MSPEED < 1 Or MSPEED > 3 Then MSPEED = 2
+  If DIFF < 1 Or DIFF > 3 Then DIFF = 2
   Close #1
 End Sub
 
@@ -1083,7 +1087,7 @@ Sub SaveHero(fn$)
   Print #1, Str$(LCKBOOST)
   Print #1, Str$(LCKTTL)
   Print #1, NS$(NEEDEXP)
-  Print #1, NS$(MSPEED)
+  Print #1, NS$(DIFF)
   Close #1
 End Sub
 
@@ -1191,14 +1195,14 @@ Sub Options
     Else
       Text 160, 100, "E  EXPERIENCE GATE: ON", "CT", 1, 1, CBTXT, CBG
     EndIf
-    Text 160, 140, "S  MONSTER SPEED:   " + NS$(MSPEED), "CT", 1, 1, CBTXT, CBG
+    Text 160, 140, "D  DIFFICULTY: " + Pad$(DiffName$(), 8), "CT", 1, 1, CBTXT, CBG
     Text 160, 200, "ENTER TO BEGIN", "CT", 1, 1, CTTXT, CBG
     k$ = WaitKey$()
     If k$ = "E" Then
       If NEEDEXP = 0 Then NEEDEXP = 1 Else NEEDEXP = 0
-    ElseIf k$ = "S" Then
-      MSPEED = MSPEED + 1
-      If MSPEED > 3 Then MSPEED = 1
+    ElseIf k$ = "D" Then
+      DIFF = DIFF + 1
+      If DIFF > 3 Then DIFF = 1
     EndIf
   Loop Until k$ = Chr$(13)
 End Sub
@@ -1318,6 +1322,21 @@ Function WaitKey$()
     If k$ = "" Then Pause 5
   Loop Until k$ <> ""
   WaitKey$ = UCase$(k$)
+End Function
+
+
+' difficulty multiplier for monster damage and strength: 0.75, 1, 1.25
+Function DiffMul()
+  DiffMul = 0.5 + DIFF / 4
+End Function
+
+
+Function DiffName$()
+  Select Case DIFF
+    Case 1 : DiffName$ = "EASY"
+    Case 3 : DiffName$ = "HIGH"
+    Case Else : DiffName$ = "MEDIUM"
+  End Select
 End Function
 
 

@@ -447,10 +447,15 @@ each setting, then press ENTER to start.
        must earn enough experience (one
        point per level) before the
        stairs will let you descend.
-  S  MONSTER SPEED
-       1 slow / 2 normal (default) / 3
-       fast - scales how quickly
-       monsters close in on you.
+  D  DIFFICULTY
+       EASY / MEDIUM (default) / HIGH.
+       MEDIUM is the book's game. EASY
+       monsters close in half as fast,
+       are a quarter weaker and hit a
+       quarter softer. HIGH monsters
+       are half as fast again, a
+       quarter stronger and hit a
+       quarter harder.
 
 Chosen options are saved with your hero,
 so they persist across save/resume
@@ -602,9 +607,14 @@ second monster is lit while the first is
 still alive, it sits dormant until the
 active one is slain.
 
-  a  Weakest  HP 54  Slow    STR 9
-  b  Medium   HP 72  Medium  STR 10
-  c  Worst    HP 90  Fast    STR 11
+               HIT POINTS
+          STR  EASY MED HIGH  SPEED
+  a Weak   7    31   42   52  Slow
+  b Mid    8    36   48   60  Medium
+  c Worst  9    40   54   67  Fast
+
+HP is six times STR, scaled by the
+difficulty set on the options screen.
 
 - AGGRO: a monster activates the moment
   you light the square it occupies (by
