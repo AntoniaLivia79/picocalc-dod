@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dungeon of Doom port</title>
-<meta name="claude:search" content="A reference card, with a zip download, for a port of the Usborne book game Dungeon of Doom from BBC BASIC to PicoMite MMBasic on the ClockworkPi PicoCalc handheld. It lists the three programs, the tile legend drawn from the game's real 8x8 character bitmaps, the SD card file formats, a starter level you can copy onto the card, the bugs fixed in the port, the faults found by running the code under a headless MMBasic interpreter, and the features added since the first port (a random level generator, cleric prayers, hidden traps and an options screen), and the full source of all three BASIC listings with copy buttons. Looks like a dark technical manual in BBC Micro red and amber.">
+<meta name="claude:search" content="A reference card, with a zip download, for a port of the Usborne book game Dungeon of Doom from BBC BASIC to PicoMite MMBasic on the ClockworkPi PicoCalc handheld. It lists the three programs, the tile legend drawn from the game's real 8x8 character bitmaps, the SD card file formats, a starter level you can copy onto the card, the bugs fixed in the port, the faults found by running the code under a headless MMBasic interpreter, and the features added since the first port (a random level generator, cleric prayers, hidden traps and an options screen with Easy, Medium and High difficulty), and the full source of all three BASIC listings with copy buttons. Looks like a dark technical manual in BBC Micro red and amber.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -295,7 +295,7 @@ a{color:var(--accent)}
     <div class="step">
       <span class="n">PLAY</span>
       <span class="fn">DOOM.BAS</span>
-      <p>Sets the experience gate and monster speed on an options screen, then offers <strong>R</strong>esume or <strong>N</strong>ew if a save exists. Press <strong>S</strong> in play to record the quest and stop.</p>
+      <p>Sets the experience gate and the difficulty on an options screen, then offers <strong>R</strong>esume or <strong>N</strong>ew if a save exists. Press <strong>S</strong> in play to record the quest and stop.</p>
       <div class="writes"><span>writes</span> SAVE/HERO.DAT, SAVE/LEVELn.DAT</div>
     </div>
   </div>
@@ -423,7 +423,7 @@ a{color:var(--accent)}
       <tr>
         <td style="font-weight:600;white-space:nowrap">Options screen</td>
         <td>DOOM start-up</td>
-        <td class="d"><strong>E</strong> toggles the experience gate, <strong>S</strong> cycles monster speed through slow, normal and fast, <strong>Enter</strong> begins.</td>
+        <td class="d"><strong>E</strong> toggles the experience gate, <strong>D</strong> cycles the difficulty through Easy, Medium and High, <strong>Enter</strong> begins. Medium is the book's game. Easy monsters close in half as fast and are a quarter weaker and softer-hitting; High monsters are half as fast again and a quarter stronger and harder-hitting.</td>
       </tr>
       <tr>
         <td style="font-weight:600;white-space:nowrap">Card checks</td>
@@ -481,7 +481,7 @@ a{color:var(--accent)}
 <span class="k">Dim Integer</span> FIXFLAIL = <span class="a">1</span>
 <span class="k">Dim Integer</span> FIXMOVE  = <span class="a">1</span>
 <span class="k">Dim Integer</span> NEEDEXP  = <span class="a">0</span>     <span class="c">' 1 restores the experience gate</span>
-<span class="k">Dim Integer</span> MSPEED   = <span class="a">2</span>     <span class="c">' monster speed 1=slow 2=normal 3=fast</span>
+<span class="k">Dim Integer</span> DIFF     = <span class="a">2</span>     <span class="c">' difficulty 1=easy 2=medium 3=high</span>
 <span class="c">' the last two are also set on the options screen</span>
 
 <span class="c">' top of DUNGEN.BAS, what the R key conjures</span>
@@ -515,7 +515,7 @@ a{color:var(--accent)}
       <tr><td></td><td><code>?</code></td><td class="d">The lore, which the book printed separately</td></tr>
       <tr><td></td><td><code>S</code></td><td class="d">Save and stop</td></tr>
       <tr><td style="font-weight:600;white-space:nowrap">Options</td>
-          <td><code>E</code> <code>S</code> <code>Enter</code></td><td class="d">Experience gate, monster speed, begin</td></tr>
+          <td><code>E</code> <code>D</code> <code>Enter</code></td><td class="d">Experience gate, difficulty, begin</td></tr>
       <tr><td style="font-weight:600;white-space:nowrap">In the editor</td>
           <td><code>H</code> <code>J</code> <code>K</code> <code>L</code> or arrows</td><td class="d">Move the cursor</td></tr>
       <tr><td></td><td><code>0</code>&ndash;<code>9</code></td><td class="d">Lay a tile, 9 for a guard of random might</td></tr>
