@@ -732,8 +732,12 @@ End Function
 
 ' DIR$ rather than trying to OPEN the file: a failed OPEN can leave the
 ' handle allocated, and the next OPEN then dies with "file already open".
+' DIR$ itself raises an error when the directory is missing, so skip it.
 Function FileExists(f$) As Integer
-  If Dir$(f$, File) = "" Then FileExists = 0 Else FileExists = 1
+  FileExists = 0
+  On Error Skip 1
+  If Dir$(f$, File) <> "" Then FileExists = 1
+  On Error Clear
 End Function
 
 
