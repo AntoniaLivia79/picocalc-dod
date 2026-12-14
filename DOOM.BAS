@@ -84,7 +84,7 @@ Dim W$(11), T$(12), FLDC$(12)
 
 Dim Integer NX, NY, OX, OY, NF, RH, LASTRH, TX, TY, TF
 Dim Integer MX, MY, LX, LY, MT, MS, SX, SY, DX, DY, MSTR, MB
-Dim Integer TR, GC, LT, LE, FI, QUIT, IX, IY, NLEV, SNDOK
+Dim Integer TR, GC, LT, LE, FI, IX, IY, NLEV, SNDOK
 Dim S1, S2, S3, H, MV, MSTEP
 Dim Integer I, J, X, Y, SL
 Dim HERO$, CLASS$, MSG$, IK$, K$
@@ -319,10 +319,10 @@ End Function
 
 ' one 8 x 8 glyph, doubled to 16 x 16, drawn as horizontal runs
 Sub DrawGlyph(px As Integer, py As Integer, g As Integer, fc As Integer)
-  Local Integer r, b, bits, RUNLEN
+  Local Integer ry, b, bits, RUNLEN
   If g < 0 Or g > 17 Then Exit Sub
-  For r = 0 To 7
-    bits = GLY(g,r)
+  For ry = 0 To 7
+    bits = GLY(g,ry)
     If bits <> 0 Then
       b = 0
       Do While b <= 7
@@ -332,14 +332,14 @@ Sub DrawGlyph(px As Integer, py As Integer, g As Integer, fc As Integer)
             If (bits And BMASK(b + RUNLEN)) = 0 Then Exit Do
             RUNLEN = RUNLEN + 1
           Loop
-          Box px + b*2, py + r*2, RUNLEN*2, 2, 0, fc, fc
+          Box px + b*2, py + ry*2, RUNLEN*2, 2, 0, fc, fc
           b = b + RUNLEN
         Else
           b = b + 1
         EndIf
       Loop
     EndIf
-  Next r
+  Next ry
 End Sub
 
 
@@ -464,21 +464,21 @@ End Sub
 ' BBC SOUND pitch values are four units to a semitone with 100 around
 ' middle C, which converts straight into a frequency.
 Sub Snd(p)
-  Local f
+  Local fq
   If SNDOK = 0 Then Exit Sub
-  f = 261.63 * 2 ^ ((p - 100) / 48)
-  If f < 40 Then f = 40
-  If f > 6000 Then f = 6000
-  Play Tone f, f, TONEMS
+  fq = 261.63 * 2 ^ ((p - 100) / 48)
+  If fq < 40 Then fq = 40
+  If fq > 6000 Then fq = 6000
+  Play Tone fq, fq, TONEMS
   Pause TONEMS
 End Sub
 
 
 Sub Nse
-  Local f
+  Local fq
   If SNDOK = 0 Then Exit Sub
-  f = 70 + Rnd * 260
-  Play Tone f, f, NOISEMS
+  fq = 70 + Rnd * 260
+  Play Tone fq, fq, NOISEMS
   Pause NOISEMS
 End Sub
 
@@ -881,16 +881,16 @@ End Function
 
 Sub LoadLevel(n As Integer)
   Local Integer x, y
-  Local f$, ln$
-  f$ = LevelFile$(n)
-  If f$ = "" Then Exit Sub
+  Local fp$, ln$
+  fp$ = LevelFile$(n)
+  If fp$ = "" Then Exit Sub
   For y = 1 To 15
     For x = 1 To 15
       SEEN(x,y) = 0
       TVIS(x,y) = 0
     Next x
   Next y
-  Open f$ For Input As #1
+  Open fp$ For Input As #1
   Line Input #1, ln$                      ' DOOMLEV1
   Line Input #1, ln$ : LE = Val(ln$)
   Line Input #1, ln$ : IX = Val(ln$)
@@ -967,12 +967,12 @@ End Function
 
 
 Function ReadLevelCount() As Integer
-  Local f$, ln$
+  Local fp$, ln$
   Local Integer n
   n = 0
-  f$ = DPATH$ + "/DUNGEON.DAT"
-  If FileExists(f$) Then
-    Open f$ For Input As #1
+  fp$ = DPATH$ + "/DUNGEON.DAT"
+  If FileExists(fp$) Then
+    Open fp$ For Input As #1
     Line Input #1, ln$
     Line Input #1, ln$ : n = Val(ln$)
     Close #1
@@ -1092,7 +1092,6 @@ Sub SaveGame
   Text 160, 150, "RUN DOOM.BAS TO RESUME", "CT", 1, 1, CBTXT, CBG
   Text 160, 210, "PRESS ANY KEY", "CT", 1, 1, CBTXT, CBG
   IK$ = WaitKey$()
-  QUIT = 1
 End Sub
 
 
@@ -1282,7 +1281,7 @@ Sub LoadGame
     NX = IX : NY = IY
   EndIf
   OX = NX : OY = NY
-  NF = 1 : DX = 255 : FI = 0 : TF = 0 : MS = 0 : QUIT = 0 : LASTRH = 0
+  NF = 1 : DX = 255 : FI = 0 : TF = 0 : MS = 0 : LASTRH = 0
 End Sub
 
 
@@ -1321,65 +1320,58 @@ Function Dice(n) As Integer
 End Function
 
 
-Function FileExists(f$) As Integer
-  Local Integer e
-  FileExists = 0
-  On Error Skip 1
-  Open f$ For Input As #9
-  e = MM.Errno
-  On Error Clear
-  If e = 0 Then
-    Close #9
-    FileExists = 1
-  EndIf
+' DIR$ rather than trying to OPEN the file: a failed OPEN can leave the
+' handle allocated, and the next OPEN then dies with "file already open".
+Function FileExists(fp$) As Integer
+  If Dir$(fp$, File) = "" Then FileExists = 0 Else FileExists = 1
 End Function
 
 
 ' Mkdir only makes one level at a time, so walk the path and make each
 ' parent in turn.  Existing directories just raise an error we skip.
-Sub MakeDir(d$)
+Sub MakeDir(dp$)
   Local Integer i
-  For i = 4 To Len(d$)
-    If Mid$(d$, i, 1) = "/" Then
+  For i = 4 To Len(dp$)
+    If Mid$(dp$, i, 1) = "/" Then
       On Error Skip 1
-      Mkdir Left$(d$, i - 1)
+      Mkdir Left$(dp$, i - 1)
       On Error Clear
     EndIf
   Next i
   On Error Skip 1
-  Mkdir d$
+  Mkdir dp$
   On Error Clear
 End Sub
 
 
-Sub Scrub(f$)
+Sub Scrub(fp$)
   On Error Skip 1
-  Kill f$
+  Kill fp$
   On Error Clear
 End Sub
 
 
 Function NS$(n)
-  Local t$
-  t$ = Str$(Int(n))
-  Do While Left$(t$,1) = " " : t$ = Mid$(t$,2) : Loop
-  NS$ = t$
+  Local tp$
+  tp$ = Str$(Int(n))
+  Do While Left$(tp$,1) = " " : tp$ = Mid$(tp$,2) : Loop
+  NS$ = tp$
 End Function
 
 
 Function Pad$(s$, n As Integer)
-  Local t$
-  t$ = s$
-  If Len(t$) > n Then t$ = Left$(t$, n)
-  Do While Len(t$) < n : t$ = t$ + " " : Loop
-  Pad$ = t$
+  Local tp$
+  tp$ = s$
+  If Len(tp$) > n Then tp$ = Left$(tp$, n)
+  Do While Len(tp$) < n : tp$ = tp$ + " " : Loop
+  Pad$ = tp$
 End Function
 
 
 Function RPad$(s$, n As Integer)
-  Local t$
-  t$ = s$
-  If Len(t$) > n Then t$ = Right$(t$, n)
-  Do While Len(t$) < n : t$ = " " + t$ : Loop
-  RPad$ = t$
+  Local tp$
+  tp$ = s$
+  If Len(tp$) > n Then tp$ = Right$(tp$, n)
+  Do While Len(tp$) < n : tp$ = " " + tp$ : Loop
+  RPad$ = tp$
 End Function

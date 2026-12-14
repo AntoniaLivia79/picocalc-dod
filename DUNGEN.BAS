@@ -439,10 +439,10 @@ End Function
 
 ' one 8 x 8 glyph doubled to 16 x 16, painted as horizontal runs
 Sub DrawGlyph(px As Integer, py As Integer, g As Integer, fc As Integer)
-  Local Integer r, bits, b, RUNLEN
+  Local Integer ry, bits, b, RUNLEN
   If g < 0 Or g > 17 Then Exit Sub
-  For r = 0 To 7
-    bits = GLY(g,r)
+  For ry = 0 To 7
+    bits = GLY(g,ry)
     If bits <> 0 Then
       b = 0
       Do While b <= 7
@@ -452,14 +452,14 @@ Sub DrawGlyph(px As Integer, py As Integer, g As Integer, fc As Integer)
             If (bits And BMASK(b + RUNLEN)) = 0 Then Exit Do
             RUNLEN = RUNLEN + 1
           Loop
-          Box px + b*2, py + r*2, RUNLEN*2, 2, 0, fc, fc
+          Box px + b*2, py + ry*2, RUNLEN*2, 2, 0, fc, fc
           b = b + RUNLEN
         Else
           b = b + 1
         EndIf
       Loop
     EndIf
-  Next r
+  Next ry
 End Sub
 
 
@@ -730,17 +730,10 @@ Function Between(lo As Integer, hi As Integer) As Integer
 End Function
 
 
+' DIR$ rather than trying to OPEN the file: a failed OPEN can leave the
+' handle allocated, and the next OPEN then dies with "file already open".
 Function FileExists(f$) As Integer
-  Local Integer e
-  FileExists = 0
-  On Error Skip 1
-  Open f$ For Input As #9
-  e = MM.Errno
-  On Error Clear
-  If e = 0 Then
-    Close #9
-    FileExists = 1
-  EndIf
+  If Dir$(f$, File) = "" Then FileExists = 0 Else FileExists = 1
 End Function
 
 
