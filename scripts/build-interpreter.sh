@@ -37,7 +37,13 @@ if ! [ -d "$DIR/.git" ]; then
 fi
 git -C "$DIR" fetch -q --depth 1 origin "$MMB4L_COMMIT"
 git -C "$DIR" checkout -q --force FETCH_HEAD
+# MMB4L builds with -Werror, and newer compilers than it was tested with
+# (GCC 13 on GitHub's Ubuntu runners) warn about code that is fine for
+# our use, so keep the warnings but stop them failing the build
+sed -i 's/;-Werror"/"/' "$DIR/CMakeLists.txt"
+grep -q -- '-Werror' "$DIR/CMakeLists.txt" && { echo "could not drop -Werror from MMB4L's CMakeLists.txt" >&2; exit 1; }
 
+rm -rf "$DIR/build"
 mkdir -p "$DIR/build"
 cmake -S "$DIR" -B "$DIR/build" -DCMAKE_BUILD_TYPE=Release >/dev/null
 make -C "$DIR/build" -j"$(nproc 2>/dev/null || echo 2)" mmbasic >/dev/null

@@ -36,6 +36,11 @@ python3 scripts/build.py                     build the zip and the page
 MMB4L needs `cmake gcc g++ git libsdl2-dev`. It runs headless
 (`SDL_VIDEODRIVER=dummy`). Set `MMBASIC` to use a binary built elsewhere.
 
+GitHub Actions (`.github/workflows/test.yml`) runs `scripts/test.sh` and
+`scripts/build.py` on every push, and keeps `dist/` as a build artifact
+called `picocalc-dod` for 14 days. It can also be started by hand, with a
+longer soak, from the Actions tab.
+
 ## Run the tests after every change to a .BAS file
 
 Reading MMBasic finds style problems; running it finds the bugs that stop

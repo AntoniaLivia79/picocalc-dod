@@ -463,4 +463,6 @@ scripts/test.sh                # run the test suite under it
 python3 scripts/build.py       # dist/picocalc-dod.zip and the reference page
 ```
 
+GitHub Actions runs the tests and the build on every push; the zip it builds is kept with each run as the `picocalc-dod` artifact.
+
 The tests run copies of the programs under MMB4L, which shares the MMBasic core with the PicoMite firmware. They dig levels, roll a hero, play, save, resume and descend, and soak DOOM.BAS with random keys. They cannot show display timing, memory limits, real SD card behaviour or the PicoCalc's own key codes: only the device can. See `CLAUDE.md` for details.
