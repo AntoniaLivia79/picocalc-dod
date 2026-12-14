@@ -13,7 +13,7 @@ Originally from Usborne's *Write Your Own Fantasy Games For Your Microcomputer* 
 
 ## Setup
 
-The game consists of three BASIC programs. Copy all three to the SD card folder `B:/DOOM`:
+The game consists of three BASIC programs. Copy all three into one folder on the SD card, for example `B:/DOOM`:
 
 ```
 B:/DOOM/DUNGEN.BAS
@@ -21,12 +21,17 @@ B:/DOOM/CHARGEN.BAS
 B:/DOOM/DOOM.BAS
 ```
 
-On PicoMite, `A:` is internal flash and `B:` is the SD card. The data paths are set in two variables at the top of each program and can be changed there (the programs create missing folders themselves):
+The release zip (`dist/picocalc-dod.zip`, or the Download button on the reference page) holds exactly this `DOOM` folder, plus a starter level in `STARTER/LEVEL1.DAT`: copy that into the `DOOM` folder to play before you dig a dungeon of your own.
+
+On PicoMite, `A:` is internal flash and `B:` is the SD card. Each program keeps its data in the folder it was loaded from, and saved quests in a `SAVE` folder inside it, so the folder can be called anything and live anywhere. The paths are worked out at the top of each program (the programs create missing folders themselves):
 
 ```basic
-Dim DPATH$ = "B:/DOOM"
-Dim SPATH$ = "B:/DOOM/SAVE"
+Dim DPATH$ = MM.Info(PATH)              ' the program's folder, eg "B:/DOOM/"
+If DPATH$ = "NONE" Then DPATH$ = ""
+Dim SPATH$ = DPATH$ + "SAVE/"
 ```
+
+A program typed or pasted into the editor, rather than loaded from a file, has no folder of its own (`MM.Info(PATH)` answers `NONE`), so it uses the current directory instead.
 
 ### First-time setup
 
@@ -42,7 +47,7 @@ After the initial setup you can go straight to `DOOM.BAS` each time.
 
 ## DUNGEN.BAS — Level Designer
 
-Writes `LEVEL1.DAT` through `LEVELn.DAT` and a `DUNGEON.DAT` index to `B:/DOOM/`.
+Writes `LEVEL1.DAT` through `LEVELn.DAT` and a `DUNGEON.DAT` index to its own folder.
 
 `DUNGEON.DAT` records the total number of levels so the game can display "LEVEL 2 OF 5".
 
@@ -80,7 +85,7 @@ Writes `LEVEL1.DAT` through `LEVELn.DAT` and a `DUNGEON.DAT` index to `B:/DOOM/`
 
 ## CHARGEN.BAS — Character Generator
 
-Rolls stats and equips a hero, then writes `HERO.DAT` to `B:/DOOM/`.
+Rolls stats and equips a hero, then writes `HERO.DAT` to its own folder.
 
 ### Attributes
 
@@ -196,11 +201,11 @@ Loads the level and hero files and saves progress. Run this to play.
 
 ### Saving and resuming
 
-Press `S` during play. The current map state and hero are written to `B:/DOOM/SAVE/`, then the game stops.
+Press `S` during play. The current map state and hero are written to the `SAVE` folder beside DOOM.BAS, then the game stops.
 
 On the next run, DOOM.BAS offers **Resume** or **New**.
 
-The original level files in `B:/DOOM/` are never overwritten — the game reads a saved level if one exists and falls back to the original otherwise. Starting a new hero gives a fresh dungeon without re-running DUNGEN.BAS.
+The original level files beside the programs are never overwritten — the game reads a saved level if one exists and falls back to the original otherwise. Starting a new hero gives a fresh dungeon without re-running DUNGEN.BAS.
 
 ### Options menu
 
@@ -443,3 +448,17 @@ If STR reaches zero, your hero expires. The level they fell on is shown on the d
 - **A Cleric's first purchase is the Holy Symbol.** 15 gold buys the entire prayer list; skip it and the `P` key does nothing all quest.
 - **The Cleric's LIGHT prayer replaces the torch.** A Cleric with a Holy Symbol doesn't need lamp oil — each LIGHT prayer reveals the same 7×7 area for free.
 - **Rest to heal.** Standing still costs nothing and STR regenerates at VIT/1100 per tick. Between fights, pause to recover.
+
+---
+
+## Development
+
+The repository builds and tests the programs off the device:
+
+```
+scripts/build-interpreter.sh   # build MMB4L, MMBasic for Linux, into .cache/
+scripts/test.sh                # run the test suite under it
+python3 scripts/build.py       # dist/picocalc-dod.zip and the reference page
+```
+
+The tests run copies of the programs under MMB4L, which shares the MMBasic core with the PicoMite firmware. They dig levels, roll a hero, play, save, resume and descend, and soak DOOM.BAS with random keys. They cannot show display timing, memory limits, real SD card behaviour or the PicoCalc's own key codes: only the device can. See `CLAUDE.md` for details.

@@ -5,7 +5,7 @@
 '  Ported from the BBC BASIC listing in Usborne's
 '  "Write Your Own Fantasy Games For Your Microcomputer".
 '
-'  Run this ONCE to roll up a hero.  It writes  B:/DOOM/HERO.DAT
+'  Run this ONCE to roll up a hero.  It writes  HERO.DAT  beside itself
 '  which is then read by DOOM.BAS.
 ' =====================================================================
 
@@ -15,8 +15,14 @@ Option Default Float
 
 
 ' ------------------------------------------------- paths ------------
-Dim DPATH$ = "B:/DOOM"
-Dim SPATH$ = "B:/DOOM/SAVE"
+' The game's files sit beside the programs: data in the folder each
+' program was loaded from, saved quests in a SAVE folder inside it.
+' MM.INFO(PATH) gives that folder with a trailing slash, eg "B:/DOOM/".
+' A program typed or pasted in has no folder ("NONE"), and then the
+' names are left relative to the current directory.
+Dim DPATH$ = MM.Info(PATH)
+If DPATH$ = "NONE" Then DPATH$ = ""
+Dim SPATH$ = DPATH$ + "SAVE/"
 
 
 ' ------------------------------------------------- geometry ---------
@@ -197,13 +203,13 @@ NAMING = 0
 MSG$ = "ONE MOMENT PLEASE" : ShowMsg
 MakeDir DPATH$
 MakeDir SPATH$
-SaveHero DPATH$ + "/HERO.DAT"
+SaveHero DPATH$ + "HERO.DAT"
 
 
 ' a freshly rolled hero invalidates any previous save game
-Scrub SPATH$ + "/HERO.DAT"
+Scrub SPATH$ + "HERO.DAT"
 For I = 1 To 9
-  Scrub SPATH$ + "/LEVEL" + NS$(I) + ".DAT"
+  Scrub SPATH$ + "LEVEL" + NS$(I) + ".DAT"
 Next I
 
 
@@ -211,7 +217,7 @@ CLS CBG
 Text 160, 60,  HERO$, "CT", 1, 2, CSEL, CBG
 Text 160, 92,  "THE " + CNAME$(C), "CT", 1, 2, CCLASS, CBG
 Text 160, 150, "SAVED TO", "CT", 1, 1, CLIST, CBG
-Text 160, 166, DPATH$ + "/HERO.DAT", "CT", 1, 1, CLIST, CBG
+Text 160, 166, DPATH$ + "HERO.DAT", "CT", 1, 1, CLIST, CBG
 Text 160, 210, "NOW RUN DUNGEN.BAS", "CT", 1, 1, CTTL, CBG
 Text 160, 226, "THEN RUN DOOM.BAS", "CT", 1, 1, CTTL, CBG
 Text 160, 280, "PRESS ANY KEY", "CT", 1, 1, CLIST, CBG

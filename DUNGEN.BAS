@@ -8,7 +8,7 @@
 '  This is the book's interactive level designer: you drive a cursor
 '  round a 15 x 15 grid and press a digit to lay a tile.
 '
-'  Writes  B:/DOOM/LEVEL1.DAT ... LEVELn.DAT  and  B:/DOOM/DUNGEON.DAT
+'  Writes  LEVEL1.DAT ... LEVELn.DAT  and  DUNGEON.DAT  beside itself
 ' =====================================================================
 
 
@@ -16,8 +16,14 @@ Option Explicit
 Option Default Float
 
 
-Dim DPATH$ = "B:/DOOM"
-Dim SPATH$ = "B:/DOOM/SAVE"
+' The game's files sit beside the programs: data in the folder each
+' program was loaded from, saved quests in a SAVE folder inside it.
+' MM.INFO(PATH) gives that folder with a trailing slash, eg "B:/DOOM/".
+' A program typed or pasted in has no folder ("NONE"), and then the
+' names are left relative to the current directory.
+Dim DPATH$ = MM.Info(PATH)
+If DPATH$ = "NONE" Then DPATH$ = ""
+Dim SPATH$ = DPATH$ + "SAVE/"
 
 
 ' ------------------------------------------------- tile codes -------
@@ -578,7 +584,11 @@ Sub Farewell
   CLS CBG
   Text 160, 80,  "THE DUNGEON IS DUG", "CT", 1, 2, CTTXT, CBG
   Text 160, 130, NS$(CountLevels()) + " LEVELS IN", "CT", 1, 1, CBTXT, CBG
-  Text 160, 146, DPATH$, "CT", 1, 1, CBTXT, CBG
+  If DPATH$ = "" Then
+    Text 160, 146, "THIS FOLDER", "CT", 1, 1, CBTXT, CBG
+  Else
+    Text 160, 146, DPATH$, "CT", 1, 1, CBTXT, CBG
+  EndIf
   Text 160, 190, "RUN CHARGEN.BAS FOR A HERO", "CT", 1, 1, CTTXT, CBG
   Text 160, 206, "THEN RUN DOOM.BAS TO PLAY", "CT", 1, 1, CTTXT, CBG
   Text 160, 280, "PRESS ANY KEY", "CT", 1, 1, CBTXT, CBG
@@ -596,7 +606,7 @@ Sub SaveLevel(n As Integer)
   Local Integer x1, y1
   Local ln$, f$
   Say "ONE MOMENT PLEASE"
-  f$ = DPATH$ + "/LEVEL" + NS$(n) + ".DAT"
+  f$ = DPATH$ + "LEVEL" + NS$(n) + ".DAT"
   Open f$ For Output As #1
   Print #1, "DOOMLEV1"
   Print #1, NS$(n)
@@ -611,7 +621,7 @@ Sub SaveLevel(n As Integer)
   Next y1
   Close #1
   ' a redrawn level makes any save game on it meaningless
-  Scrub SPATH$ + "/LEVEL" + NS$(n) + ".DAT"
+  Scrub SPATH$ + "LEVEL" + NS$(n) + ".DAT"
   DIRTY = 0
   Say "LEVEL " + NS$(n) + " SAVED"
 End Sub
@@ -621,7 +631,7 @@ Sub LoadOrBlank(n As Integer)
   Local Integer x1, y1
   Local f$, ln$
   Blank
-  f$ = DPATH$ + "/LEVEL" + NS$(n) + ".DAT"
+  f$ = DPATH$ + "LEVEL" + NS$(n) + ".DAT"
   If FileExists(f$) = 0 Then Exit Sub
   Open f$ For Input As #1
   Line Input #1, ln$                       ' DOOMLEV1
@@ -640,7 +650,7 @@ End Sub
 
 
 Sub WriteIndex
-  Open DPATH$ + "/DUNGEON.DAT" For Output As #1
+  Open DPATH$ + "DUNGEON.DAT" For Output As #1
   Print #1, "DOOMDUNGEON1"
   Print #1, NS$(CountLevels())
   Close #1
@@ -652,7 +662,7 @@ Function CountLevels() As Integer
   Local Integer n
   n = 0
   Do While n < 9
-    If FileExists(DPATH$ + "/LEVEL" + NS$(n + 1) + ".DAT") = 0 Then Exit Do
+    If FileExists(DPATH$ + "LEVEL" + NS$(n + 1) + ".DAT") = 0 Then Exit Do
     n = n + 1
   Loop
   CountLevels = n
