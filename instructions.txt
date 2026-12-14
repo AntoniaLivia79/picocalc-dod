@@ -29,22 +29,25 @@ SETUP
 ========================================
 
 The game consists of three BASIC
-programs. Copy all three to the SD card
-folder B:/DOOM :
+programs. Copy all three into one folder
+on the SD card, for example B:/DOOM :
 
   B:/DOOM/DUNGEN.BAS
   B:/DOOM/CHARGEN.BAS
   B:/DOOM/DOOM.BAS
 
 On PicoMite, A: is internal flash and B:
-is the SD card. The data paths are set
-in two variables at the top of each
-program and can be changed there (the
-programs create missing folders
-themselves):
+is the SD card. Each program keeps its
+data in the folder it was loaded from,
+and saved quests in a SAVE folder inside
+it, so the folder can have any name and
+live anywhere. The programs create
+missing folders themselves.
 
-  Dim DPATH$ = "B:/DOOM"
-  Dim SPATH$ = "B:/DOOM/SAVE"
+A program typed or pasted into the
+editor rather than loaded from a file
+has no folder of its own, so it uses
+the current directory instead.
 
 FIRST-TIME SETUP
 ----------------------------------------
@@ -65,7 +68,7 @@ DUNGEN.BAS - LEVEL DESIGNER
 ========================================
 
 Writes LEVEL1.DAT through LEVELn.DAT and
-a DUNGEON.DAT index to B:/DOOM/.
+a DUNGEON.DAT index to its own folder.
 
 DUNGEON.DAT records the total number of
 levels so the game can display "LEVEL 2
@@ -118,7 +121,7 @@ CHARGEN.BAS - CHARACTER GENERATOR
 ========================================
 
 Rolls stats and equips a hero, then
-writes HERO.DAT to B:/DOOM/.
+writes HERO.DAT to its own folder.
 
 ATTRIBUTES
 ----------------------------------------
@@ -418,14 +421,15 @@ progress. Run this to play.
 SAVING AND RESUMING
 ----------------------------------------
 Press S during play. The current map
-state and hero are written to
-B:/DOOM/SAVE/, then the game stops.
+state and hero are written to the SAVE
+folder beside DOOM.BAS, then the game
+stops.
 
 On the next run, DOOM.BAS offers RESUME
 or NEW.
 
-The original level files in B:/DOOM/ are
-never overwritten - the game reads a
+The original level files beside the
+programs are never overwritten - the game reads a
 saved level if one exists and falls back
 to the original otherwise. Starting a
 new hero gives a fresh dungeon without

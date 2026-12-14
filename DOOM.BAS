@@ -28,8 +28,14 @@ Dim Integer TONEMS   = 40
 Dim Integer NOISEMS  = 30
 
 
-Dim DPATH$ = "B:/DOOM"
-Dim SPATH$ = "B:/DOOM/SAVE"
+' The game's files sit beside the programs: data in the folder each
+' program was loaded from, saved quests in a SAVE folder inside it.
+' MM.INFO(PATH) gives that folder with a trailing slash, eg "B:/DOOM/".
+' A program typed or pasted in has no folder ("NONE"), and then the
+' names are left relative to the current directory.
+Dim DPATH$ = MM.Info(PATH)
+If DPATH$ = "NONE" Then DPATH$ = ""
+Dim SPATH$ = DPATH$ + "SAVE/"
 
 
 ' ------------------------------------------------- tile codes ------
@@ -867,8 +873,8 @@ End Sub
 ' prefer the saved copy of a level, fall back on the freshly dug one
 Function LevelFile$(n As Integer)
   Local a$, b$
-  a$ = SPATH$ + "/LEVEL" + NS$(n) + ".DAT"
-  b$ = DPATH$ + "/LEVEL" + NS$(n) + ".DAT"
+  a$ = SPATH$ + "LEVEL" + NS$(n) + ".DAT"
+  b$ = DPATH$ + "LEVEL" + NS$(n) + ".DAT"
   If FileExists(a$) Then
     LevelFile$ = a$
   ElseIf FileExists(b$) Then
@@ -908,7 +914,7 @@ End Sub
 Sub SaveLevel(n As Integer)
   Local Integer x, y
   Local ln$
-  Open SPATH$ + "/LEVEL" + NS$(n) + ".DAT" For Output As #1
+  Open SPATH$ + "LEVEL" + NS$(n) + ".DAT" For Output As #1
   Print #1, "DOOMLEV1"
   Print #1, NS$(n)
   Print #1, NS$(NX)
@@ -970,7 +976,7 @@ Function ReadLevelCount() As Integer
   Local fp$, ln$
   Local Integer n
   n = 0
-  fp$ = DPATH$ + "/DUNGEON.DAT"
+  fp$ = DPATH$ + "DUNGEON.DAT"
   If FileExists(fp$) Then
     Open fp$ For Input As #1
     Line Input #1, ln$
@@ -1086,7 +1092,7 @@ Sub SaveGame
   Say "ONE MOMENT PLEASE"
   MakeDir SPATH$
   SaveLevel LE
-  SaveHero SPATH$ + "/HERO.DAT"
+  SaveHero SPATH$ + "HERO.DAT"
   CLS CBG
   Text 160, 120, "THY PROGRESS IS RECORDED", "CT", 1, 1, CTTXT, CBG
   Text 160, 150, "RUN DOOM.BAS TO RESUME", "CT", 1, 1, CBTXT, CBG
@@ -1202,7 +1208,7 @@ Sub LoadGame
   Local Integer rsm, i, j
   Local k$
   rsm = 0
-  If FileExists(SPATH$ + "/HERO.DAT") Then
+  If FileExists(SPATH$ + "HERO.DAT") Then
     CLS CBG
     Text 160, 120, "A SAVED QUEST AWAITS", "CT", 1, 1, CTTXT, CBG
     Text 160, 160, "R  RESUME IT", "CT", 1, 1, CBTXT, CBG
@@ -1215,15 +1221,15 @@ Sub LoadGame
 
 
   If rsm = 1 Then
-    LoadHero SPATH$ + "/HERO.DAT"
+    LoadHero SPATH$ + "HERO.DAT"
   Else
     ' start over: throw away any saved levels and the saved hero
     MakeDir SPATH$
-    Scrub SPATH$ + "/HERO.DAT"
+    Scrub SPATH$ + "HERO.DAT"
     For i = 1 To 9
-      Scrub SPATH$ + "/LEVEL" + NS$(i) + ".DAT"
+      Scrub SPATH$ + "LEVEL" + NS$(i) + ".DAT"
     Next i
-    If FileExists(DPATH$ + "/HERO.DAT") = 0 Then
+    If FileExists(DPATH$ + "HERO.DAT") = 0 Then
       CLS CBG
       Text 160, 130, "NO HERO IS READY", "CT", 1, 1, RGB(255,120,120), CBG
       Text 160, 160, "RUN CHARGEN.BAS FIRST", "CT", 1, 1, CBTXT, CBG
@@ -1231,7 +1237,7 @@ Sub LoadGame
       k$ = WaitKey$()
       End
     EndIf
-    LoadHero DPATH$ + "/HERO.DAT"
+    LoadHero DPATH$ + "HERO.DAT"
     Options
   EndIf
 
